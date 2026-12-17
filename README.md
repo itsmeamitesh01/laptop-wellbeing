@@ -34,7 +34,7 @@ laptop-wellbeing/
 ### 1. Clone and install dependencies
 
 ```powershell
-git clone [https://github.com/itsmeamitesh01/laptop-wellbeing.git](https://github.com/itsmeamitesh01/laptop-wellbeing.git)
+git clone (https://github.com/itsmeamitesh01/laptop-wellbeing.git)
 cd laptop-wellbeing
 python -m venv .venv
 .\.venv\Scripts\activate
