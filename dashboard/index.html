@@ -82,21 +82,14 @@
       gap: 10px;
     }
 
-    .pill-select {
-      appearance: none;
+    .scope-pill {
       background: var(--card);
-      color: var(--text);
+      color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 8px 34px 8px 16px;
-      font-size: 0.9rem;
+      padding: 7px 14px;
+      font-size: 0.85rem;
       font-weight: 500;
-      cursor: pointer;
-      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
-                        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-      background-position: calc(100% - 17px) 52%, calc(100% - 12px) 52%;
-      background-size: 5px 5px, 5px 5px;
-      background-repeat: no-repeat;
     }
 
     .date-nav {
@@ -157,8 +150,8 @@
 
     .donut-wrap {
       position: relative;
-      width: 220px;
-      height: 220px;
+      width: 224px;
+      height: 224px;
     }
 
     .donut-center {
@@ -170,7 +163,7 @@
       justify-content: center;
       pointer-events: none;
       text-align: center;
-      padding: 16px;
+      padding: 22px;
     }
 
     .donut-center .day-tag {
@@ -181,7 +174,7 @@
     }
 
     .donut-center .total-time {
-      font-size: 1.55rem;
+      font-size: 1.48rem;
       font-weight: 600;
       margin-top: 2px;
       letter-spacing: -0.02em;
@@ -191,26 +184,45 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
+    }
+
+    .legend-heading {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 10px 4px;
+    }
+
+    .legend-block {
+      border-radius: 10px;
+      overflow: hidden;
     }
 
     .legend-item {
+      --row-color: var(--accent);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 10px;
+      gap: 10px;
+      padding: 8px 10px;
       border-radius: 10px;
       cursor: pointer;
       transition: background 0.15s;
     }
     .legend-item:hover { background: var(--card-hover); }
-    .legend-item.active { background: var(--accent-soft); }
+    .legend-item.active {
+      background: var(--accent-soft);
+      background: color-mix(in srgb, var(--row-color) 15%, transparent);
+    }
 
     .legend-left {
       display: flex;
       align-items: center;
       gap: 10px;
       min-width: 0;
+      flex: 1;
     }
 
     .swatch {
@@ -222,16 +234,87 @@
 
     .legend-name {
       font-size: 0.92rem;
+      font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
+    .legend-count {
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .legend-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .legend-val {
       font-size: 0.88rem;
+      color: var(--text);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .legend-pct {
+      font-size: 0.74rem;
       color: var(--muted);
-      flex-shrink: 0;
-      margin-left: 12px;
+      min-width: 36px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .legend-chevron {
+      font-size: 0.78rem;
+      color: var(--muted);
+      width: 14px;
+      text-align: center;
+      user-select: none;
+      transition: transform 0.15s;
+    }
+    .legend-chevron.open {
+      transform: rotate(90deg);
+      color: var(--text);
+    }
+
+    .legend-children {
+      --row-color: var(--accent);
+      margin: 2px 6px 6px 14px;
+      padding: 6px 0 4px 12px;
+      border-left: 2px solid var(--row-color);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .split-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.78rem;
+      color: #d0d5dd;
+      max-width: 100%;
+    }
+
+    .split-chip-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 180px;
+    }
+
+    .split-chip-val {
+      color: var(--muted);
+      white-space: nowrap;
     }
 
     .metrics-row {
@@ -270,6 +353,11 @@
       font-weight: 600;
     }
 
+    .card-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
     .filter-chip {
       display: inline-flex;
       align-items: center;
@@ -280,7 +368,7 @@
       padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
-      border: none;
+      border: 1px solid transparent;
     }
 
     .bar-wrap {
@@ -301,6 +389,7 @@
     }
 
     .rank-row {
+      --row-color: var(--accent);
       display: grid;
       grid-template-columns: auto 1fr auto auto;
       align-items: center;
@@ -311,11 +400,12 @@
       transition: background 0.15s;
     }
     .rank-row:hover { background: var(--card-hover); }
-    .rank-row.filtered { background: var(--accent-soft); }
-
-    .rank-main {
-      min-width: 0;
+    .rank-row.active {
+      background: var(--accent-soft);
+      background: color-mix(in srgb, var(--row-color) 14%, transparent);
     }
+
+    .rank-main { min-width: 0; }
 
     .rank-title-line {
       display: flex;
@@ -335,6 +425,7 @@
     .rank-sub {
       font-size: 0.74rem;
       color: var(--muted);
+      white-space: nowrap;
     }
 
     .progress-track {
@@ -364,52 +455,68 @@
       text-align: right;
     }
 
-    .row-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
     .chevron {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--muted);
-      width: 22px;
+      width: 18px;
       text-align: center;
       user-select: none;
       transition: transform 0.15s;
     }
-    .chevron.open { transform: rotate(90deg); }
-
-    .pin-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      border-radius: 8px;
-      font-size: 0.72rem;
-      padding: 3px 7px;
-      cursor: pointer;
+    .chevron.open {
+      transform: rotate(90deg);
+      color: var(--text);
     }
-    .pin-btn:hover { border-color: var(--border); color: var(--text); }
-    .pin-btn.active { color: var(--accent); border-color: var(--accent); }
 
     .children-box {
-      padding: 2px 14px 10px 36px;
+      --row-color: var(--accent);
+      margin: 2px 10px 8px 22px;
+      padding: 6px 0 4px 14px;
+      border-left: 2px solid var(--row-color);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .child-row {
       display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .child-top {
+      display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       font-size: 0.84rem;
-      color: var(--muted);
-      padding: 4px 0;
-      border-bottom: 1px solid rgba(42, 47, 58, 0.5);
     }
-    .child-row:last-child { border-bottom: none; }
-    .child-label { color: #d0d5dd; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 70%; }
+
+    .child-label {
+      color: #d0d5dd;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .child-time {
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .child-track {
+      height: 3px;
+      background: #252a35;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .child-fill {
+      height: 100%;
+      border-radius: 999px;
+      opacity: 0.75;
+    }
 
     .empty-msg {
       text-align: center;
@@ -433,10 +540,7 @@
     </div>
 
     <div class="controls">
-      <select id="modeSelect" class="pill-select" aria-label="Grouping view">
-        <option value="apps">Apps &amp; Sites</option>
-        <option value="categories">Categories</option>
-      </select>
+      <span class="scope-pill">Top 5 Umbrella Groups</span>
 
       <div style="display:flex; align-items:center; gap:8px;">
         <button id="todayBtn" class="today-btn">Today</button>
@@ -479,6 +583,7 @@
     <div class="card">
       <div class="card-head">
         <span id="barTitle" class="card-title">Weekly Screen Time (Sun–Sat)</span>
+        <span id="barNote" class="card-note" style="display:none;"></span>
         <button id="clearFilterBtn" class="filter-chip" style="display:none;"></button>
       </div>
       <div class="bar-wrap">
@@ -488,24 +593,19 @@
 
     <div class="card">
       <div class="card-head">
-        <span id="listTitle" class="card-title">Usage Breakdown</span>
+        <span class="card-title">Top 5 Breakdown</span>
+        <span class="card-note">Click any row to expand sub-parts</span>
       </div>
       <div id="rankedList" class="ranked-list"></div>
     </div>
   </div>
 
   <script>
-    const PALETTE = [
-      "#4f9cf9", "#ea4335", "#fbbc04", "#34a853", "#a855f7",
-      "#06b6d4", "#f97316", "#ec4899", "#84cc16", "#64748b"
-    ];
-
     const state = {
       date: null,
       today: null,
-      mode: "apps",
       filterItem: "",
-      expanded: new Set(),
+      expandedUmbrella: null,
       donutChart: null,
       barChart: null,
       lastData: null,
@@ -520,6 +620,18 @@
         .replace(/'/g, "&#39;");
     }
 
+    function safeColor(col) {
+      return /^#[0-9a-fA-F]{6}$/.test(col || "") ? col : "#64748b";
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = safeColor(hex).slice(1);
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
     function fmtDur(sec) {
       const s = Math.max(0, Math.round(sec || 0));
       if (s === 0) return "0 min";
@@ -532,6 +644,13 @@
       return `${hrs} hr, ${rem} min`;
     }
 
+    function fmtPct(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n <= 0) return "0%";
+      if (n < 0.5) return "<1%";
+      return `${n.toFixed(1).replace(/\.0$/, "")}%`;
+    }
+
     function shiftDate(iso, deltaDays) {
       const [y, m, d] = iso.split("-").map(Number);
       const dt = new Date(y, m - 1, d);
@@ -542,23 +661,27 @@
       return `${yy}-${mm}-${dd}`;
     }
 
-    function colorForIndex(idx) {
-      return PALETTE[idx % PALETTE.length];
-    }
-
-    function toggleFilter(name) {
-      if (!name || name === "Other") return;
-      state.filterItem = state.filterItem === name ? "" : name;
+    function selectUmbrella(name) {
+      if (!name) return;
+      if (state.expandedUmbrella === name) {
+        state.expandedUmbrella = null;
+        state.filterItem = "";
+      } else {
+        state.expandedUmbrella = name;
+        state.filterItem = name === "Other" ? "" : name;
+      }
       loadDashboard();
     }
 
     async function loadDashboard() {
-      const params = new URLSearchParams({ mode: state.mode });
+      const params = new URLSearchParams({ mode: "umbrella" });
       if (state.date) params.set("date", state.date);
-      if (state.filterItem) params.set("filter_item", state.filterItem);
+      if (state.filterItem && state.filterItem !== "Other") {
+        params.set("filter_item", state.filterItem);
+      }
 
       try {
-        const res = await fetch(`/api/dashboard?${params.toString()}`);
+        const res = await fetch(`/api/dashboard?${params.toString()}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         state.lastData = data;
@@ -590,6 +713,14 @@
       document.getElementById("donutDayTag").textContent = isToday ? "Today" : data.date_label;
       document.getElementById("donutTotal").textContent = fmtDur(data.total_sec);
 
+      // Keep expanded accordion open on auto-refresh only if it is still in Top 5
+      if (
+        state.expandedUmbrella &&
+        !data.donut.some((d) => d.name === state.expandedUmbrella)
+      ) {
+        state.expandedUmbrella = null;
+      }
+
       // Metrics
       document.getElementById("metricFocus").textContent =
         data.metrics.focus_blocks === null ? "—" : data.metrics.focus_blocks;
@@ -597,24 +728,35 @@
         data.metrics.app_switches === null ? "—" : data.metrics.app_switches;
       document.getElementById("metricIdle").textContent = fmtDur(data.metrics.idle_sec);
 
-      // Filter chip
+      // Weekly filter chip / note
       const chip = document.getElementById("clearFilterBtn");
       const barTitle = document.getElementById("barTitle");
+      const barNote = document.getElementById("barNote");
+      const activeSlice = data.donut.find((d) => d.name === data.filter_item);
+
       if (data.filter_item) {
+        const col = activeSlice ? safeColor(activeSlice.color) : "#669df6";
         chip.style.display = "inline-flex";
+        chip.style.background = hexToRgba(col, 0.16);
+        chip.style.color = col;
+        chip.style.borderColor = hexToRgba(col, 0.35);
         chip.textContent = `Filtered: ${data.filter_item} ×`;
         barTitle.textContent = `Weekly Trend — ${data.filter_item}`;
+        barNote.style.display = "none";
       } else {
         chip.style.display = "none";
         barTitle.textContent = "Weekly Screen Time (Sun–Sat)";
+        if (state.expandedUmbrella === "Other") {
+          barNote.style.display = "inline";
+          barNote.textContent = "Showing total (Other varies day to day)";
+        } else {
+          barNote.style.display = "none";
+        }
       }
-
-      document.getElementById("listTitle").textContent =
-        data.mode === "apps" ? "Apps & Sites" : "Category Buckets";
 
       renderDonut(data);
       renderLegend(data);
-      renderBar(data);
+      renderBar(data, activeSlice ? safeColor(activeSlice.color) : null);
       renderList(data);
     }
 
@@ -627,11 +769,14 @@
 
       const ctx = document.getElementById("donutChart").getContext("2d");
       const hasData = data.donut.length > 0 && data.total_sec > 0;
-      const labels = hasData ? data.donut.map(d => d.name) : ["No data"];
-      const values = hasData ? data.donut.map(d => d.seconds) : [1];
+      const labels = hasData ? data.donut.map((d) => d.name) : ["No data"];
+      const values = hasData ? data.donut.map((d) => d.seconds) : [1];
       const colors = hasData
-        ? data.donut.map((d, i) => d.name === "Other" ? "#6b7280" : colorForIndex(i))
+        ? data.donut.map((d) => safeColor(d.color))
         : ["#2a2f3a"];
+      const offsets = hasData
+        ? data.donut.map((d) => (d.name === state.expandedUmbrella ? 8 : 0))
+        : [0];
 
       if (state.donutChart) {
         state.donutChart.destroy();
@@ -646,26 +791,48 @@
             backgroundColor: colors,
             borderColor: "#1a1d24",
             borderWidth: 3,
-            hoverOffset: hasData ? 6 : 0,
+            offset: offsets,
+            hoverOffset: 0,
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: "76%",
+          cutout: "74%",
+          layout: { padding: 10 },
+          animation: { duration: 180 },
+          hover: { mode: null },
+          interaction: { mode: "nearest", intersect: true },
           plugins: {
             legend: { display: false },
-            tooltip: {
-              enabled: hasData,
-              callbacks: {
-                label: (c) => `${c.label}: ${fmtDur(c.parsed)}`
-              }
-            }
+            tooltip: { enabled: false },
           },
-          onClick: (_evt, elems) => {
-            if (!hasData || !elems.length) return;
-            const clickedLabel = labels[elems[0].index];
-            toggleFilter(clickedLabel);
+          onHover: (evt, _elems, chart) => {
+            if (!evt || !evt.native || !evt.native.target) return;
+            if (!hasData) {
+              evt.native.target.style.cursor = "default";
+              return;
+            }
+            const hits = chart.getElementsAtEventForMode(
+              evt.native,
+              "nearest",
+              { intersect: true },
+              false
+            );
+            evt.native.target.style.cursor = hits.length ? "pointer" : "default";
+          },
+          onClick: (evt, elems, chart) => {
+            if (!hasData) return;
+            const hits = elems && elems.length
+              ? elems
+              : chart.getElementsAtEventForMode(
+                  evt.native,
+                  "nearest",
+                  { intersect: true },
+                  false
+                );
+            if (!hits.length) return;
+            selectUmbrella(labels[hits[0].index]);
           }
         }
       });
@@ -677,33 +844,65 @@
         box.innerHTML = `<div class="empty-msg">No screen time recorded for this day yet.</div>`;
         return;
       }
-      box.innerHTML = data.donut.map((d, i) => {
-        const col = d.name === "Other" ? "#6b7280" : colorForIndex(i);
-        const activeCls = state.filterItem === d.name ? "active" : "";
+
+      const rowsHtml = data.donut.map((d) => {
+        const col = safeColor(d.color);
+        const children = Array.isArray(d.children) ? d.children : [];
+        const hasChildren = children.length > 0;
+        const isOpen = hasChildren && state.expandedUmbrella === d.name;
+        const countTag = d.is_other && d.child_count > 0
+          ? `<span class="legend-count">${d.child_count} group${d.child_count === 1 ? "" : "s"}</span>`
+          : "";
+
+        // Other expands strictly to level-1 category totals (no further drill-down)
+        const drawerHtml = isOpen
+          ? `<div class="legend-children" style="--row-color:${col}">
+              ${children.map((ch) => `
+                <span class="split-chip" title="${esc(ch.name)} — ${esc(fmtDur(ch.seconds))}">
+                  <span class="split-chip-name">${esc(ch.name)}</span>
+                  <span class="split-chip-val">${esc(fmtDur(ch.seconds))}</span>
+                </span>
+              `).join("")}
+            </div>`
+          : "";
+
         return `
-          <div class="legend-item ${activeCls}" data-name="${esc(d.name)}">
-            <div class="legend-left">
-              <span class="swatch" style="background:${col}"></span>
-              <span class="legend-name">${esc(d.name)}</span>
+          <div class="legend-block">
+            <div class="legend-item ${isOpen ? "active" : ""}" style="--row-color:${col}" data-name="${esc(d.name)}" aria-expanded="${isOpen ? "true" : "false"}">
+              <div class="legend-left">
+                <span class="swatch" style="background:${col}"></span>
+                <span class="legend-name">${esc(d.name)}</span>
+                ${countTag}
+              </div>
+              <div class="legend-right">
+                <span class="legend-val">${esc(fmtDur(d.seconds))}</span>
+                <span class="legend-pct">${esc(fmtPct(d.percent))}</span>
+                ${hasChildren ? `<span class="legend-chevron ${isOpen ? "open" : ""}">&#9656;</span>` : `<span style="width:14px;"></span>`}
+              </div>
             </div>
-            <span class="legend-val">${esc(fmtDur(d.seconds))}</span>
+            ${drawerHtml}
           </div>
         `;
       }).join("");
 
-      box.querySelectorAll(".legend-item").forEach(el => {
-        el.addEventListener("click", () => toggleFilter(el.dataset.name));
+      box.innerHTML = `<div class="legend-heading">Top 5 Umbrella Groups</div>${rowsHtml}`;
+
+      box.querySelectorAll(".legend-item").forEach((el) => {
+        el.addEventListener("click", () => selectUmbrella(el.dataset.name));
       });
     }
 
-    function renderBar(data) {
+    function renderBar(data, filterColor) {
       if (typeof Chart === "undefined") return;
       const ctx = document.getElementById("barChart").getContext("2d");
-      const labels = data.week_days.map(d => d.label);
-      const valuesMins = data.week_days.map(d => Math.round((d.filtered_sec / 60) * 10) / 10);
-      const colors = data.week_days.map(d =>
-        d.date === data.date ? "#669df6" : "#40516b"
-      );
+      const labels = data.week_days.map((d) => d.label);
+      const valuesMins = data.week_days.map((d) => Math.round((d.filtered_sec / 60) * 10) / 10);
+      const colors = data.week_days.map((d) => {
+        if (filterColor) {
+          return d.date === data.date ? filterColor : hexToRgba(filterColor, 0.42);
+        }
+        return d.date === data.date ? "#669df6" : "#40516b";
+      });
 
       if (state.barChart) {
         state.barChart.destroy();
@@ -723,6 +922,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: { duration: 180 },
           plugins: {
             legend: { display: false },
             tooltip: {
@@ -731,10 +931,7 @@
                   const idx = items[0].dataIndex;
                   return `${data.week_days[idx].label} (${data.week_days[idx].date})`;
                 },
-                label: (c) => {
-                  const idx = c.dataIndex;
-                  return fmtDur(data.week_days[idx].filtered_sec);
-                }
+                label: (c) => fmtDur(data.week_days[c.dataIndex].filtered_sec),
               }
             }
           },
@@ -758,6 +955,7 @@
             const targetDate = data.week_days[elems[0].index].date;
             if (targetDate <= data.today) {
               state.date = targetDate;
+              state.expandedUmbrella = null;
               loadDashboard();
             }
           }
@@ -767,40 +965,52 @@
 
     function renderList(data) {
       const container = document.getElementById("rankedList");
-      if (!data.ranked.length) {
+      if (!data.donut.length) {
         container.innerHTML = `<div class="empty-msg">Leave tracker.py running to populate your timeline.</div>`;
         return;
       }
 
-      const maxSec = Math.max(...data.ranked.map(r => r.seconds), 1);
+      const maxSec = Math.max(...data.donut.map((r) => r.seconds), 1);
 
-      container.innerHTML = data.ranked.map((item, idx) => {
-        const col = idx < 5 ? colorForIndex(idx) : "#6b7280";
+      container.innerHTML = data.donut.map((item) => {
+        const col = safeColor(item.color);
         const widthPct = Math.max(2, (item.seconds / maxSec) * 100);
-        const hasChildren = item.children && item.children.length > 0;
-        const isOpen = state.expanded.has(item.name);
-        const isFiltered = state.filterItem === item.name;
-        const showSub = data.mode === "apps" ? item.category : `${item.children.length} item${item.children.length === 1 ? "" : "s"}`;
+        const children = Array.isArray(item.children) ? item.children : [];
+        const hasChildren = children.length > 0;
+        const isOpen = hasChildren && state.expandedUmbrella === item.name;
+        const subUnit = item.is_other
+          ? (children.length === 1 ? "group" : "groups")
+          : (children.length === 1 ? "item" : "items");
+        const maxChildSec = Math.max(...children.map((ch) => ch.seconds), 1);
 
+        // Other expands strictly to level-1 category names (no drill-down)
         const childrenHtml = hasChildren && isOpen
-          ? `<div class="children-box">
-              ${item.children.map(ch => `
-                <div class="child-row">
-                  <span class="child-label">${esc(ch.label)}</span>
-                  <span>${esc(fmtDur(ch.seconds))}</span>
-                </div>
-              `).join("")}
+          ? `<div class="children-box" style="--row-color:${col}">
+              ${children.map((ch) => {
+                const cWidth = Math.max(2, (ch.seconds / maxChildSec) * 100);
+                return `
+                  <div class="child-row">
+                    <div class="child-top">
+                      <span class="child-label">${esc(ch.name)}</span>
+                      <span class="child-time">${esc(fmtDur(ch.seconds))}</span>
+                    </div>
+                    <div class="child-track">
+                      <div class="child-fill" style="width:${cWidth}%; background:${col}"></div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
             </div>`
           : "";
 
         return `
           <div class="rank-block">
-            <div class="rank-row ${isFiltered ? "filtered" : ""}" data-name="${esc(item.name)}" data-expandable="${hasChildren ? "1" : "0"}">
+            <div class="rank-row ${isOpen ? "active" : ""}" style="--row-color:${col}" data-name="${esc(item.name)}" aria-expanded="${isOpen ? "true" : "false"}">
               <span class="swatch" style="background:${col}"></span>
               <div class="rank-main">
                 <div class="rank-title-line">
                   <span class="rank-name">${esc(item.name)}</span>
-                  <span class="rank-sub">${esc(showSub)}</span>
+                  <span class="rank-sub">${children.length} ${subUnit}</span>
                 </div>
                 <div class="progress-track">
                   <div class="progress-fill" style="width:${widthPct}%; background:${col}"></div>
@@ -808,64 +1018,45 @@
               </div>
               <div>
                 <div class="rank-time">${esc(fmtDur(item.seconds))}</div>
-                <div class="rank-pct">${item.percent}%</div>
+                <div class="rank-pct">${esc(fmtPct(item.percent))}</div>
               </div>
-              <div class="row-actions">
-                <button class="pin-btn ${isFiltered ? "active" : ""}" data-pin="${esc(item.name)}" title="Filter weekly bars">Chart</button>
-                ${hasChildren ? `<span class="chevron ${isOpen ? "open" : ""}">&#9656;</span>` : `<span style="width:22px;"></span>`}
-              </div>
+              ${hasChildren ? `<span class="chevron ${isOpen ? "open" : ""}">&#9656;</span>` : `<span style="width:18px;"></span>`}
             </div>
             ${childrenHtml}
           </div>
         `;
       }).join("");
 
-      container.querySelectorAll(".pin-btn").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          toggleFilter(btn.dataset.pin);
-        });
-      });
-
-      container.querySelectorAll(".rank-row").forEach(row => {
-        row.addEventListener("click", () => {
-          const name = row.dataset.name;
-          if (row.dataset.expandable === "1") {
-            if (state.expanded.has(name)) state.expanded.delete(name);
-            else state.expanded.add(name);
-            renderList(state.lastData);
-          } else {
-            toggleFilter(name);
-          }
-        });
+      container.querySelectorAll(".rank-row").forEach((row) => {
+        row.addEventListener("click", () => selectUmbrella(row.dataset.name));
       });
     }
-
-    document.getElementById("modeSelect").addEventListener("change", (e) => {
-      state.mode = e.target.value;
-      state.filterItem = "";
-      state.expanded.clear();
-      loadDashboard();
-    });
 
     document.getElementById("prevDayBtn").addEventListener("click", () => {
       if (!state.date) return;
       state.date = shiftDate(state.date, -1);
+      state.expandedUmbrella = null;
+      state.filterItem = "";
       loadDashboard();
     });
 
     document.getElementById("nextDayBtn").addEventListener("click", () => {
       if (!state.date || state.date >= state.today) return;
       state.date = shiftDate(state.date, 1);
+      state.expandedUmbrella = null;
+      state.filterItem = "";
       loadDashboard();
     });
 
     document.getElementById("todayBtn").addEventListener("click", () => {
       state.date = state.today;
+      state.expandedUmbrella = null;
+      state.filterItem = "";
       loadDashboard();
     });
 
     document.getElementById("clearFilterBtn").addEventListener("click", () => {
+      state.expandedUmbrella = null;
       state.filterItem = "";
       loadDashboard();
     });
