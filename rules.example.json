@@ -1,0 +1,34 @@
+{
+  "categories": {
+    "AI Tools": {
+      "color": "#3b82f6",
+      "apps": [],
+      "domains": ["gemini.google.com", "chatgpt.com"]
+    },
+    "Coding": {
+      "color": "#eab308",
+      "apps": ["code.exe", "windowsterminal.exe"],
+      "domains": ["github.com", "leetcode.com", "stackoverflow.com"]
+    },
+    "Study": {
+      "color": "#06b6d4",
+      "apps": ["acrobat.exe"],
+      "domains": ["wikipedia.org", "developer.mozilla.org"]
+    },
+    "Media & Video": {
+      "color": "#22c55e",
+      "apps": ["vlc.exe"],
+      "domains": ["youtube.com"]
+    },
+    "System & Utilities": {
+      "color": "#a855f7",
+      "apps": ["explorer.exe", "taskmgr.exe"],
+      "domains": []
+    },
+    "Browsing & Utilities": {
+      "color": "#ef4444",
+      "apps": ["msedge.exe"],
+      "domains": []
+    }
+  }
+}
