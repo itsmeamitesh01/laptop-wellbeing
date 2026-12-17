@@ -1,0 +1,35 @@
+# Local database and browsing history
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Logs
+*.log
+
+# Python environments, cache & secrets
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+
+# OS & editor clutter
+Thumbs.db
+desktop.ini
+*.lnk
+.DS_Store
+.vscode/
+.idea/
+
+# Personal site/app categorization rules (uncommented to keep private)
+rules.json
+
+# Uncomment only if you keep local screenshots inside this folder
+# *.png
+# *.jpg
+# *.jpeg
