@@ -1,4 +1,5 @@
 import json
+import sqlite3
 import sys
 import time
 from collections import defaultdict
@@ -12,6 +13,15 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
+
+from categorizer import (
+    MAX_SLICES as CAT_MAX_SLICES,
+    MISC_NAME,
+    OTHER_NAME,
+    build_umbrella_summary,
+    classify_row,
+    get_compiled_rules,
+)
 
 from db import (
     BASE_DIR,
@@ -34,6 +44,7 @@ if HEADLESS:
     sys.stderr = log_file
 
 DASHBOARD_HTML = BASE_DIR / "dashboard" / "index.html"
+RULES_PATH = BASE_DIR / "rules.json"
 FOCUS_BLOCK_MIN_SEC = 1200.0  # 20 minutes
 FOCUS_GAP_TOLERANCE_SEC = 120.0
 
@@ -67,7 +78,10 @@ app.add_middleware(
 def serve_dashboard():
     if not DASHBOARD_HTML.exists():
         raise HTTPException(status_code=404, detail="dashboard/index.html not found")
-    return FileResponse(str(DASHBOARD_HTML))
+    return FileResponse(
+    str(DASHBOARD_HTML),
+    headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"},
+)
 
 
 @app.get("/api/health")
@@ -96,25 +110,50 @@ def get_rules():
 def _fetch_day_aggregates(date_str: str) -> list[dict]:
     conn = get_conn()
     try:
-        rows = conn.execute(
-            """
-            SELECT process_name, domain, SUM(duration_sec) AS total_sec
-            FROM activity_sessions
-            WHERE date = ? AND device = ?
-            GROUP BY process_name, domain
-            UNION ALL
-            SELECT process_name, domain, total_sec
-            FROM daily_summary
-            WHERE date = ? AND device = ?;
-            """,
-            (date_str, DEVICE_ID, date_str, DEVICE_ID),
-        ).fetchall()
-        merged: dict[tuple[str, str], float] = defaultdict(float)
+        try:
+            rows = conn.execute(
+                """
+                SELECT process_name, domain, SUM(duration_sec) AS total_sec, MAX(rowid) AS last_rowid
+                FROM activity_sessions
+                WHERE date = ? AND device = ?
+                GROUP BY process_name, domain
+                UNION ALL
+                SELECT process_name, domain, total_sec, 0 AS last_rowid
+                FROM daily_summary
+                WHERE date = ? AND device = ?;
+                """,
+                (date_str, DEVICE_ID, date_str, DEVICE_ID),
+            ).fetchall()
+        except sqlite3.OperationalError:
+            rows = conn.execute(
+                """
+                SELECT process_name, domain, SUM(duration_sec) AS total_sec, 0 AS last_rowid
+                FROM activity_sessions
+                WHERE date = ? AND device = ?
+                GROUP BY process_name, domain
+                UNION ALL
+                SELECT process_name, domain, total_sec, 0 AS last_rowid
+                FROM daily_summary
+                WHERE date = ? AND device = ?;
+                """,
+                (date_str, DEVICE_ID, date_str, DEVICE_ID),
+            ).fetchall()
+
+        merged_sec: dict[tuple[str, str], float] = defaultdict(float)
+        merged_last: dict[tuple[str, str], int] = defaultdict(int)
         for r in rows:
-            merged[(r["process_name"], r["domain"])] += float(r["total_sec"] or 0)
+            key = (r["process_name"], r["domain"])
+            merged_sec[key] += float(r["total_sec"] or 0)
+            merged_last[key] = max(merged_last[key], int(r["last_rowid"] or 0))
+
         return [
-            {"process_name": p, "domain": d, "total_sec": sec}
-            for (p, d), sec in merged.items()
+            {
+                "process_name": p,
+                "domain": d,
+                "total_sec": sec,
+                "last_rowid": merged_last[(p, d)],
+            }
+            for (p, d), sec in merged_sec.items()
             if sec > 0
         ]
     finally:
@@ -150,18 +189,35 @@ def _fetch_week_days(selected: date, mode: str, filter_item: str, rules_cfg: dic
 
     totals = {d: 0.0 for d in dates}
     filtered = {d: 0.0 for d in dates}
+    compiled_rules = get_compiled_rules(BASE_DIR / "rules.json")
+    known_categories = (
+        set(compiled_rules["color_map"].keys())
+        | set(compiled_rules["app_map"].values())
+        | {cat for _pat, cat in compiled_rules["domain_patterns"]}
+        | {MISC_NAME}
+    )
+    use_filter = bool(filter_item and filter_item != OTHER_NAME)
+    filter_as_category = mode in ("umbrella", "categories") or filter_item in known_categories
 
     for r in rows:
         d = r["date"]
         sec = float(r["total_sec"] or 0)
         totals[d] += sec
-        if filter_item:
-            meta = resolve_rule(r["process_name"], r["domain"], rules_cfg)
-            key = meta["app"] if mode == "apps" else meta["category"]
-            if key == filter_item:
+
+        if not use_filter:
+            filtered[d] += sec
+            continue
+
+        proc_name = r["process_name"] or ""
+        dom = r["domain"] or ""
+        if filter_as_category:
+            cat_name, _label, _color = classify_row(proc_name, dom, compiled_rules)
+            if cat_name == filter_item:
                 filtered[d] += sec
         else:
-            filtered[d] += sec
+            meta = resolve_rule(proc_name, dom, rules_cfg)
+            if meta["app"] == filter_item:
+                filtered[d] += sec
 
     return [
         {
@@ -172,6 +228,7 @@ def _fetch_week_days(selected: date, mode: str, filter_item: str, rules_cfg: dic
         }
         for i in range(7)
     ]
+
 
 
 def _fetch_day_metrics(date_str: str, rules_cfg: dict) -> dict:
@@ -272,7 +329,7 @@ def _get_status() -> dict:
 @app.get("/api/dashboard")
 def get_dashboard(
     date_str: str | None = Query(default=None, alias="date"),
-    mode: Literal["apps", "categories"] = Query(default="apps"),
+    mode: Literal["umbrella", "apps", "categories"] = Query(default="umbrella"),
     filter_item: str = Query(default=""),
 ):
     if date_str:
@@ -344,14 +401,40 @@ def get_dashboard(
             }
         )
 
-    # Top 5 slices + Other for clean donut ring
-    donut = []
-    if len(ranked) <= 6:
-        donut = [{"name": r["name"], "seconds": r["seconds"]} for r in ranked]
-    else:
-        donut = [{"name": r["name"], "seconds": r["seconds"]} for r in ranked[:5]]
-        other_sec = sum(r["seconds"] for r in ranked[5:])
-        donut.append({"name": "Other", "seconds": round(other_sec, 1)})
+    # Unified Top-5 umbrella rollup (Top 4 + 5th "Other") shared with widget.py
+    umbrella_rows = [
+        (
+            item["process_name"],
+            item["domain"],
+            item["total_sec"],
+            item.get("last_rowid", 0),
+        )
+        for item in raw_aggs
+    ]
+    umbrella_summary = build_umbrella_summary(
+        umbrella_rows,
+        rules_path=RULES_PATH,
+        max_slices=CAT_MAX_SLICES,
+    )
+    donut = [
+        {
+            "name": s["label"],
+            "seconds": round(s["sec"], 1),
+            "percent": s["pct"],
+            "color": s["color"],
+            "is_other": bool(s["is_other"]),
+            "child_count": int(s["child_count"]),
+            "children": [
+                {
+                    "name": c["name"],
+                    "seconds": round(c["sec"], 1),
+                    "percent": c["pct"],
+                }
+                for c in s["children"]
+            ],
+        }
+        for s in umbrella_summary["slices"]
+    ]
 
     week_days = _fetch_week_days(selected, mode, filter_item, rules_cfg)
     metrics = _fetch_day_metrics(iso, rules_cfg)

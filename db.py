@@ -225,7 +225,7 @@ def record_heartbeat(
                         last["date"] == seg_date
                         and last["process_name"].lower() == process_name.lower()
                         and last["domain"] == dom
-                        and -2.0 <= gap <= MERGE_GAP_SEC
+                        and -1.0 <= gap <= MERGE_GAP_SEC
                     ):
                         can_merge = True
 
@@ -277,6 +277,29 @@ def add_idle_seconds(date_str: str, seconds: float, device: str = DEVICE_ID) -> 
                 """,
                 (date_str, device, seconds),
             )
+    finally:
+        conn.close()
+
+
+def add_idle_range(prev_dt: datetime, now_dt: datetime, device: str = DEVICE_ID) -> None:
+    segments = _split_midnight(prev_dt, now_dt)
+    if not segments:
+        return
+    conn = get_conn()
+    try:
+        with conn:
+            for seg_date, _seg_start, _seg_end, seg_dur in segments:
+                if seg_dur <= 0:
+                    continue
+                conn.execute(
+                    """
+                    INSERT INTO daily_stats(date, device, idle_sec)
+                    VALUES(?, ?, ?)
+                    ON CONFLICT(date, device) DO UPDATE
+                    SET idle_sec = idle_sec + excluded.idle_sec;
+                    """,
+                    (seg_date, device, seg_dur),
+                )
     finally:
         conn.close()
 

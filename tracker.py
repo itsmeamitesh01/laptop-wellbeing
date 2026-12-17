@@ -11,7 +11,7 @@ import psutil
 
 from db import (
     BASE_DIR,
-    add_idle_seconds,
+    add_idle_range,
     get_meta,
     init_db,
     load_rules,
@@ -33,6 +33,8 @@ IDLE_THRESHOLD_SEC = 180.0
 EXT_STALE_SEC = 180.0
 
 IGNORED_PROCESSES = {"lockapp.exe", "logonui.exe"}
+ERROR_ALREADY_EXISTS = 183
+SINGLE_INSTANCE_MUTEX = "Local\\LaptopWellbeingTrackerMutex"
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -51,6 +53,10 @@ user32.EnumChildWindows.restype = wintypes.BOOL
 user32.EnumChildWindows.argtypes = [wintypes.HWND, WNDENUMPROC, wintypes.LPARAM]
 kernel32.GetTickCount.restype = wintypes.DWORD
 kernel32.GetTickCount.argtypes = []
+kernel32.CreateMutexW.restype = wintypes.HANDLE
+kernel32.CreateMutexW.argtypes = [wintypes.LPVOID, wintypes.BOOL, wintypes.LPCWSTR]
+kernel32.CloseHandle.restype = wintypes.BOOL
+kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
 
 
 class LASTINPUTINFO(ctypes.Structure):
@@ -59,6 +65,22 @@ class LASTINPUTINFO(ctypes.Structure):
 
 user32.GetLastInputInfo.restype = wintypes.BOOL
 user32.GetLastInputInfo.argtypes = [ctypes.POINTER(LASTINPUTINFO)]
+
+
+def acquire_single_instance_lock() -> tuple[bool, int | None]:
+    ctypes.set_last_error(0)
+    handle = kernel32.CreateMutexW(None, False, SINGLE_INSTANCE_MUTEX)
+    last_err = ctypes.get_last_error()
+    if not handle:
+        print(
+            f"[{datetime.now().isoformat(timespec='seconds')}] "
+            f"Warning: could not create mutex (err={last_err}); continuing."
+        )
+        return True, None
+    if last_err == ERROR_ALREADY_EXISTS:
+        kernel32.CloseHandle(handle)
+        return False, None
+    return True, handle
 
 
 def get_idle_seconds() -> float:
@@ -172,21 +194,27 @@ def resolve_browser_domain(window_title: str, rules_cfg: dict) -> tuple[str, str
 
 
 def main() -> None:
-    init_db()
-    rollup_and_cleanup()
-    print(f"[{datetime.now().isoformat(timespec='seconds')}] Tracker started.")
-
-    prev_dt = datetime.now()
-    last_rules_load = 0.0
-    last_rollup_check = time.time()
-    rules_cfg = load_rules()
-    browsers = {b.lower() for b in rules_cfg.get("browser_processes", [])}
+    acquired, mutex_handle = acquire_single_instance_lock()
+    if not acquired:
+        print(f"[{datetime.now().isoformat(timespec='seconds')}] Tracker already running; exiting.")
+        return
 
     try:
+        init_db()
+        rollup_and_cleanup()
+        print(f"[{datetime.now().isoformat(timespec='seconds')}] Tracker started.")
+
+        prev_dt = datetime.now()
+        last_rules_load = 0.0
+        last_rollup_check = time.time()
+        rules_cfg = load_rules()
+        browsers = {b.lower() for b in rules_cfg.get("browser_processes", [])}
+
         while True:
             time.sleep(POLL_INTERVAL_SEC)
             now_dt = datetime.now()
-            dt = (now_dt - prev_dt).total_seconds()
+            tick_start_dt = prev_dt
+            dt = (now_dt - tick_start_dt).total_seconds()
             prev_dt = now_dt
 
             # Skip sleep/hibernate spikes
@@ -205,12 +233,12 @@ def main() -> None:
 
             idle_sec = get_idle_seconds()
             if idle_sec >= IDLE_THRESHOLD_SEC:
-                add_idle_seconds(now_dt.date().isoformat(), dt)
+                add_idle_range(tick_start_dt, now_dt)
                 continue
 
             proc_name, window_title = get_active_window()
             if not proc_name or proc_name.lower() in IGNORED_PROCESSES:
-                add_idle_seconds(now_dt.date().isoformat(), dt)
+                add_idle_range(tick_start_dt, now_dt)
                 continue
 
             domain = ""
@@ -219,7 +247,7 @@ def main() -> None:
                 domain, logged_title = resolve_browser_domain(window_title, rules_cfg)
 
             record_heartbeat(
-                prev_dt=now_dt if dt == 0 else datetime.fromtimestamp(now_dt.timestamp() - dt),
+                prev_dt=tick_start_dt,
                 now_dt=now_dt,
                 process_name=proc_name,
                 domain=domain,
@@ -227,6 +255,9 @@ def main() -> None:
             )
     except KeyboardInterrupt:
         print(f"[{datetime.now().isoformat(timespec='seconds')}] Tracker stopped.")
+    finally:
+        if mutex_handle:
+            kernel32.CloseHandle(mutex_handle)
 
 
 if __name__ == "__main__":
