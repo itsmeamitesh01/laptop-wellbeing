@@ -18,14 +18,14 @@ Ever wondered how much of your day actually goes into your laptop—and where th
 
 ## Quick Start (Windows)
 
+#### PowerShell
 ```powershell
-git clone [https://github.com/itsmeamitesh01/screenring.git]
+git clone https://github.com/itsmeamitesh01/screenring.git
 cd screenring
 python -m venv .venv
 .\.venv\Scripts\activate
 pip install -r requirements.txt
 Copy-Item rules.example.json rules.json
-```
 
 1. **Optional (recommended) — load the Edge extension:** open `edge://extensions` → enable **Developer mode** → **Load unpacked** → select `edge_extension/`.
 2. **Run silently:** double-click `start_hidden.vbs` (starts `server.py` + `tracker.py`), and launch the widget with `pythonw widget.py`.
