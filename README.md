@@ -6,6 +6,13 @@ Ever wondered how much of your day actually goes into your laptop—and where th
 
 <!-- Tip: Add 1–2 screenshots here (dashboard + desktop widget) once pushed—visuals hook readers faster than text. -->
 
+## Screenshots
+
+<p align="center">
+  <img src="assets/dashboardv2.png" alt="ScreenRing Dashboard" width="420" />
+  &nbsp;&nbsp;
+  <img src="assets/widget.png" alt="ScreenRing Floating Widget" width="220" />
+</p>
 
 <!-- <detailss>
 <summary><b>View Activity Breakdown</b></summary>
