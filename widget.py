@@ -25,7 +25,7 @@ except ImportError as exc:
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "wellbeing.db"
 RULES_PATH = BASE_DIR / "rules.json"
-STATE_PATH = Path.home() / ".laptop_wellbeing_widget.json"  # Kept outside repo
+STATE_PATH = Path.home() / ".screenring_widget.json"  # Kept outside repo
 SERVER_URL = "http://127.0.0.1:5000"
 HEALTH_URL = f"{SERVER_URL}/api/health"
 
@@ -405,7 +405,7 @@ class DesktopDonutWidget:
         self.state = load_state()
 
         self.root = tk.Tk()
-        self.root.title("Laptop Wellbeing Widget")
+        self.root.title("ScreenRing Widget")
         self.root.overrideredirect(True)
         self.root.resizable(False, False)
         self.root.attributes("-topmost", False)
