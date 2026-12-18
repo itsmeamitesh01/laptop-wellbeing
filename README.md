@@ -17,7 +17,7 @@ Ever wondered how much of your day actually goes into your laptop—and where th
 | **Dashboard UX** | Donut hover tooltips + separate list/chart mode dropdown | Disabled obstructing donut hover tooltip/pop-out (click-to-filter stays); Weekly Trend bars tint to match the selected umbrella |
 
 ## Quick Start (Windows)
-
+#### PowerShell
 ```powershell
 git clone https://github.com/itsmeamitesh01/screenring.git
 cd screenring
