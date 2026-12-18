@@ -35,9 +35,17 @@ Ever wondered how much of your day actually goes into your laptop—and where th
 | **Dashboard UX** | Donut hover tooltips + separate list/chart mode dropdown | Disabled obstructing donut hover tooltip/pop-out (click-to-filter stays); Weekly Trend bars tint to match the selected umbrella |
 
 ## Quick Start (Windows)
-#### PowerShell
+
+> [!TIP]
+> **One-click launch (recommended):**
+> Clone/download the repo and double-click **`screenring.bat`**.
+> It automatically sets up `.venv`, installs dependencies, copies `rules.example.json` → `rules.json`, starts the tracker + floating widget, and opens `http://127.0.0.1:5000`.
+
+<details>
+<summary><b>Manual setup (PowerShell)</b></summary>
+
 ```powershell
-git clone https://github.com/itsmeamitesh01/screenring.git
+git clone [https://github.com/itsmeamitesh01/screenring.git](https://github.com/itsmeamitesh01/screenring.git)
 cd screenring
 python -m venv .venv
 .\.venv\Scripts\activate
@@ -50,6 +58,9 @@ Copy-Item rules.example.json rules.json
 3. **Open the dashboard:** visit `http://127.0.0.1:5000` in Microsoft Edge. Both status dots turn green (`Tracker active` / `Edge ext linked`).
 
 *To test visibly first, run `python server.py`, `python tracker.py`, and `python widget.py` in separate terminals.*
+</details>
+
+---
 
 ## Project Structure
 
