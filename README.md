@@ -5,6 +5,23 @@ Ever wondered how much of your day actually goes into your laptop—and where th
 **ScreenRing** is a private, local-first screen-time monitor for Windows. It tracks active desktop apps and Microsoft Edge tabs quietly in the background, stores usage locally in SQLite, and surfaces everything in a floating desktop donut widget plus a local dashboard at `http://127.0.0.1:5000`—with no accounts, cloud sync, or telemetry.
 
 <!-- Tip: Add 1–2 screenshots here (dashboard + desktop widget) once pushed—visuals hook readers faster than text. -->
+## Screenshots
+
+<p align="center">
+  <img src="assets/dashboard.png" alt="ScreenRing Dashboard" width="420" />
+  &nbsp;&nbsp;
+  <img src="assets/widget.png" alt="ScreenRing Floating Widget" width="220" />
+</p>
+
+<!-- <details>
+<summary><b>View Activity Breakdown</b></summary>
+<br />
+<p align="center">
+  <img src="assets/breakdown.png" alt="Activity Breakdown" width="520" />
+</p>
+</details> -->
+
+
 
 ## v1 → v2
 
@@ -36,14 +53,14 @@ Copy-Item rules.example.json rules.json
 ## Project Structure
 
 ```text
-laptop-wellbeing/
+screenring/
 ├── categorizer.py       # Shared v2 Top-5 umbrella taxonomy & rollup
 ├── db.py                # SQLite WAL storage, midnight splits, rollup & VACUUM
 ├── tracker.py           # Foreground window + idle polling (single-instance locked)
 ├── server.py            # FastAPI server hosting dashboard & local API
 ├── widget.py            # Floating Tkinter/Pillow desktop donut widget
 ├── dashboard/           # Single-page dark dashboard (index.html + Chart.js)
-├── edge_extension/      # Manifest V3 Edge extension (Laptop Wellbeing Tab Bridge)
+├── edge_extension/      # Manifest V3 Edge extension (ScreenRing Tab Bridge)
 ├── start_hidden.vbs     # Silent launcher for server.py & tracker.py
 ├── rules.example.json   # Schema v2 template (copy to private rules.json)
 └── requirements.txt     # fastapi, uvicorn, psutil, Pillow
