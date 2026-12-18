@@ -751,7 +751,7 @@
         `;
       }).join("");
 
-      box.innerHTML = `<div class="legend-heading">Top 5 Umbrella Groups</div>${rowsHtml}`;
+      box.innerHTML = `<div class="legend-heading">Activity Breakdown</div>${rowsHtml}`;
 
       box.querySelectorAll(".legend-item").forEach((el) => {
         el.addEventListener("click", () => selectUmbrella(el.dataset.name));
