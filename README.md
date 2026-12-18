@@ -5,13 +5,7 @@ Ever wondered how much of your day actually goes into your laptop—and where th
 **ScreenRing** is a private, local-first screen-time monitor for Windows. It tracks active desktop apps and Microsoft Edge tabs quietly in the background, stores usage locally in SQLite, and surfaces everything in a floating desktop donut widget plus a local dashboard at `http://127.0.0.1:5000`—with no accounts, cloud sync, or telemetry.
 
 <!-- Tip: Add 1–2 screenshots here (dashboard + desktop widget) once pushed—visuals hook readers faster than text. -->
-## Screenshots
 
-<p align="center">
-  <img src="assets/dashboard.png" alt="ScreenRing Dashboard" width="420" />
-  &nbsp;&nbsp;
-  <img src="assets/widget.png" alt="ScreenRing Floating Widget" width="220" />
-</p>
 
 <!-- <detailss>
 <summary><b>View Activity Breakdown</b></summary>
