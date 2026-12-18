@@ -11,7 +11,7 @@ Ever wondered how much of your day actually goes into your laptop—and where th
 <p align="center">
   <img src="assets/dashboard_v2.png" alt="ScreenRing Dashboard" width="420" />
   &nbsp;&nbsp;
-  <img src="assets/widget.png" alt="ScreenRing Floating Widget" width="220" />
+  <img src="assets/widget_v2.png" alt="ScreenRing Floating Widget" width="220" />
 </p>
 
 <!-- <detailss>
