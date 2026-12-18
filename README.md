@@ -1,8 +1,8 @@
-# Laptop Wellbeing
+# ScreenRing
 
 Ever wondered how much of your day actually goes into your laptop—and where those hours really disappear?
 
-**Laptop Wellbeing** is a private, local-first screen-time monitor for Windows. It tracks active desktop apps and Microsoft Edge tabs quietly in the background, stores usage locally in SQLite, and surfaces everything in a floating desktop donut widget plus a local dashboard at `http://127.0.0.1:5000`—with no accounts, cloud sync, or telemetry.
+**ScreenRing** is a private, local-first screen-time monitor for Windows. It tracks active desktop apps and Microsoft Edge tabs quietly in the background, stores usage locally in SQLite, and surfaces everything in a floating desktop donut widget plus a local dashboard at `http://127.0.0.1:5000`—with no accounts, cloud sync, or telemetry.
 
 <!-- Tip: Add 1–2 screenshots here (dashboard + desktop widget) once pushed—visuals hook readers faster than text. -->
 
@@ -19,8 +19,8 @@ Ever wondered how much of your day actually goes into your laptop—and where th
 ## Quick Start (Windows)
 
 ```powershell
-git clone [https://github.com/itsmeamitesh01/laptop-wellbeing.git]
-cd laptop-wellbeing
+git clone [https://github.com/itsmeamitesh01/screenring.git]
+cd screenring
 python -m venv .venv
 .\.venv\Scripts\activate
 pip install -r requirements.txt
