@@ -45,7 +45,7 @@ Ever wondered how much of your day actually goes into your laptop—and where th
 <summary><b>Manual setup (PowerShell)</b></summary>
 
 ```powershell
-git clone [https://github.com/itsmeamitesh01/screenring.git](https://github.com/itsmeamitesh01/screenring.git)
+git clone https://github.com/itsmeamitesh01/screenring.git
 cd screenring
 python -m venv .venv
 .\.venv\Scripts\activate
