@@ -13,7 +13,7 @@ Ever wondered how much of your day actually goes into your laptop—and where th
   <img src="assets/widget.png" alt="ScreenRing Floating Widget" width="220" />
 </p>
 
-<!-- <details>
+<!-- <detailss>
 <summary><b>View Activity Breakdown</b></summary>
 <br />
 <p align="center">
